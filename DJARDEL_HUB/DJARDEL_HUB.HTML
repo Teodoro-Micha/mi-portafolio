@@ -22,6 +22,7 @@
     <!-- MENÚ ESCALABLE: -->
     <main class="contenedor-hub">
         <h2 class="titulo-seccion">Selecciona una Familia de APIs</h2>
+        
 
         <div class="rejilla-menu" id="rejillaMenu">
             <!-- 1. PANEL DE TIENDA Y CLIMA: -->
@@ -126,7 +127,16 @@
             <span>Zona de Descanso</span>
         </button>
     </aside>
-    <script src="DJARDEL_HUB.js"></script>
     
+    <script>
+    fetch("http://localhost:3000/api/tienda/info")
+        .then((res) => res.json())
+        .then((data) => {
+            document.getElementById("caja-mensaje").textContent = data.mensaje;
+        })
+        .catch((err) => console.error("Error conectando al backend:", err));
+    </script>
+    <script src="DJARDEL_HUB.js"></script>
+
 </body>
 </html>

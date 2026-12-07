@@ -64,7 +64,7 @@ async function obtenerProductos() {
     ocultarError();
 
     try {
-        const respuesta = await fetch("https://dummyjson.com/products?limit=100");
+        const respuesta = await fetch("http://localhost:3000/api/productos");
         
         
         if (!respuesta.ok) {
@@ -88,12 +88,7 @@ async function obtenerProductos() {
 // API del Clima (Open-Meteo):
 async function obtenerClima() {
     try {
-        // Coordenadas por defecto; Tanger - Marruecos:
-        const latitud = 35.7595;
-        const longitud = -5.8340;
-        const urlClima = `https://api.open-meteo.com/v1/forecast?latitude=${latitud}&longitude=${longitud}&current_weather=true`;
-
-        const respuesta = await fetch(urlClima);
+        const respuesta = await fetch("http://localhost:3000/api/clima");
         if (!respuesta.ok) throw new Error('Error al obtener el clima');
 
         const datos = await respuesta.json();
@@ -295,3 +290,5 @@ function mostrarError(mensaje) {
 function ocultarError() {
     contenedorError.classList.add("oculto");
 }
+
+

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJÁRDEL HUB — Centro de Videojuegos y Cultura Geek</title>
+</head>
+<body>
+    <header class="encabezado">
+        <div class="contenedor encabezado__contenido">
+            <div>
+                <span class="etiqueta-superior">DJÁRDEL HUB • MULTIMEDIA & GAMING</span>
+                <h1 class="titulo-principal">Centro de Videojuegos y Cultura Geek</h1>
+                <p class="subtitulo">Catálogo masivo RAWG, títulos Free-To-Play y estadísticas Clash Royale / Brawl Stars</p>
+            </div>
+            <nav class="navegacion-superior">
+                <a href="DJARDEL_HUB.HTML" class="enlace-volver">← Volver al Hub</a>
+            </nav>
+        </div>
+    </header>
+
+
+    <main class="contenedor principal">
+        <section class="selector-fuentes" aria-label="Fuentes de datos gaming">
+            <button type="button" class="tab-fuente activo" data-fuente="rawg">
+                RAWG Database
+            </button>
+            <button type="button" class="tab-fuente" data-fuente="freetogame">
+                Free-To-Play Games
+            </button>
+            <button type="button" class="tab-fuente" data-fuente="supercell">
+                Clash Royale / Brawl Stars
+            </button>
+        </section>
+
+
+        <!-- Panel de filtrado (RAWG y Free-To-Play): -->
+        <section id="panel-filtros-catalogo" class="panel-controles" aria-label="Filtros avanzados del catálogo">
+            <div class="campo-control">
+                <label for="entrada-busqueda">Buscar videojuego</label>
+                <input 
+                type="search"
+                id="entrada-busqueda"
+                placeholder="Ej. Elden Ring, Valorant, RPG...">
+            </div>
+
+
+            <div class="campo-control">
+                <label for="selector-genero">Género</label>
+                <select id="selector-genero">
+                    <option value="todos">Todos los géneros</option>
+                </select>
+            </div>
+
+            <div class="campo-control">
+                <label for="selector-plataforma">Plataforma</label>
+                <select id="selector-plataforma">
+                    <option value="todas">Todas las plataformas</option>
+                </select>
+            </div>
+
+            <div class="campo-control">
+                <label for="selector-orden">Ordenar por</label>
+                <select id="selector-orden">
+                    <option value="relevancia">Relevancia / Defecto</option>
+                    <option value="valoracion-desc">Mayor valoración (★)</option>
+                    <option value="fecha-desc">Más recientes</option>
+                    <option value="titulo-asc">Título (A - Z)</option>
+                </select>
+            </div>
+
+            <div class="acciones-filtro">
+                <button type="button" id="boton-limpiar-filtros" class="boton secundario">
+                    Limpiar filtros
+                </button>
+            </div>
+        </section>
+
+
+
+
+        <!-- Panel para Clash Royale - Brawl Stars API: -->
+    </main>
+    
+</body>
+</html>

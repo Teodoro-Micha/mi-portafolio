@@ -66,3 +66,6 @@ function mostrarModalDescanso(mensaje) {
         document.getElementById('modalDescanso').remove();
     });
 }
+
+
+    
