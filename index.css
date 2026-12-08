@@ -15,6 +15,7 @@
     --color-gris-tarjeta: #ffffff;
     --color-gris-borde: #e2e8f0;
     --color-gris-texto: #64748b;
+    --color-azul-neon: #60a5fa;
 
      --fuente-principal: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 
@@ -120,6 +121,10 @@ header p:last-child{
     flex-wrap: wrap;
 }
 
+/* Evitar que el menú flotante tape los títulos al navegar: */
+section[id] {
+    scroll-margin-top: 85px;
+}
 
 
 
@@ -158,18 +163,6 @@ header p:last-child{
     font-size: 1.1rem;
     font-weight: bold;
     letter-spacing: 1px;
-}
-
-/* Interfaz para los móviles: */
-@media (max-width: 600px) {
-    .portafolio-reloj {
-        width: 90%;              
-        max-width: 320px;        
-        padding: 12px 15px;
-        font-size: 0.9rem;
-        margin: 0 auto 20px auto;
-        box-sizing: border-box;
-    }
 }
 
 
@@ -227,20 +220,6 @@ header p:last-child{
     transform: translateY(0);
 }
 
-/* En pantallas pequeñas (móviles) */
-@media (max-width: 600px) {
-    #indice {
-        top: 10px;
-        padding: 8px 12px;
-        border-radius: 16px;
-        gap: 6px;
-    }
-
-    #indice a {
-        font-size: 0.8rem;
-        padding: 6px 10px;
-    }
-}
 
 
 
@@ -471,36 +450,135 @@ footer p {
 }
 
 
-/* Si el ancho de la pantalla es 600px o menos: */
+
+
+/* Interfaz para móviles: */
 @media (max-width: 600px) {
     body {
-        padding: 10px;
+        padding: 12px;
+        overflow-x: clip;
     }
 
     header {
-        padding: 25px 15px;
+        padding: 24px 16px;
+        margin-bottom: 20px;
+    }
+
+    header img {
+        width: 130px;
+        height: 130px;
+        margin-bottom: 14px;
     }
 
     header h1 {
-        font-size: 1.6rem;
+        font-size: 1.5rem;
+        line-height: 1.25;
     }
 
-    section {
-        padding: 20px;
+    header h2 {
+        font-size: 1rem;
+        line-height: 1.4;
     }
 
+    header p {
+        font-size: 0.88rem;
+        overflow-wrap: anywhere;
+    }
+
+    header p:last-child {
+        gap: 10px;
+    }
+
+    /* Barra de navegación compacta y fácil de pulsar: */
+    #indice {
+        top: 8px;
+        padding: 8px 10px;
+        border-radius: 14px;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+        overflow-x: visible;
+    }
+
+    #indice::-webkit-scrollbar {
+        display: none;
+    }
+
+    #indice a {
+        font-size: 0.78rem;
+        padding: 6px 10px;
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    section > h2 {
+        font-size: 1.25rem;
+        margin-bottom: 16px;
+    }
+
+    h3 {
+        font-size: 1.05rem;
+    }
+
+    #proyectos article {
+        padding: 16px;
+    }
+
+    #proyectos article p:has(a) {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .boton-proyecto,
+    #proyectos article a {
+        margin-right: 0;
+        margin-top: 0;
+        text-align: center;
+        width: 100%;
+    }
+
+    /* Imágenes centradas en proyectos y experiencia: */
+    #proyectos img,
     #experiencia img {
         float: none;
         display: block;
-        margin: 10px auto;
+        width: 140px;
+        height: 140px;
+        margin: 12px auto;
     }
 
-    #proyectos img {
-        float: none;
-        display: block;
-        margin: 10px auto;
+    /* Formulario más cómodo en móvil: */
+    #contacto {
+        padding: 16px;
+    }
+
+    #formulario-contacto input[type="text"],
+    #formulario-contacto input[type="email"],
+    #formulario-contacto textarea {
+        font-size: 16px; /* Evitar el zoom automático en iOS al enfocar */
+        padding: 12px;
+    }
+
+    #formulario-contacto div:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    #formulario-contacto button[type="submit"],
+    #formulario-contacto button[type="reset"] {
+        width: 100%;
+        padding: 12px 16px;
+    }
+
+    footer {
+        padding: 18px 12px;
+        font-size: 0.82rem;
     }
 }
+
 
 
 /* CHATBOT CON IA PARA EL PORTAFOLIO: 
