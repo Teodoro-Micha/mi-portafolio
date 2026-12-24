@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Answers — Interfaz de Agente</title>
+    <link rel="stylesheet" href="assets/CSS/style.css">
+</head>
+<body>
+    
+    
+    <!-- BARRA SUPERIOR: LOGO SIEMPRE VISIBLE + BOTONES + TEMA -->
+    <header class="barra-superior">
+        <div class="espacio-logo">
+            <img
+                src="assets/IMG/ANSWERS.jpg"
+                alt="Logo Answers"
+                onerror="this.style.display='none'; document.getElementById('logo-respaldo').style.display='inline-flex';"
+            />
+            <span id="logo-respaldo" class="logo-respaldo">ANSWERS (pon tu logo en assets/img/logo.png)</span>
+        </div>
+
+        <nav class="botones-navegacion" id="navegacion-superior"></nav>
+
+        <div class="controles-barra">
+            <span id="info-usuario-activo" style="font-size:12px; margin-right:6px;"></span>
+
+            <div class="menu-cuenta" id="menu-cuenta">
+                <button type="button" class="boton-control boton-menu-cuenta" id="boton-menu-cuenta" aria-expanded="false" aria-controls="lista-menu-cuenta">Cuenta ▾</button>
+
+                <div class="lista-desplegable" id="lista-menu-cuenta" role="menu" hidden>
+                    <a href="admin.html" class="item-desplegable" id="boton-admin-usuarios" role="menuitem" style="display:none;"> Usuarios</a>
+
+                    <button type="button" class="item-desplegable" id="boton-subtitulos" role="menuitem">
+                        Subtítulos: ON
+                    </button>
+
+                    <button type="button" class="item-desplegable" id="boton-tema" role="menuitem">
+                        Tema: Azul/Negro
+                    </button>
+                    <hr class="separador-desplegable">
+                    <button type="button" class="item-desplegable item-peligro" id="boton-cerrar-sesion" role="menuitem">
+                        Cerrar sesión
+                    </button>
+                </div>
+            </div>
+            <!-- <button type="button" class="boton-control" id="boton-subtitulos" title="Mostrar u ocultar subtítulos para ahorrar espacio">
+                Subtítulos: ON
+            </button>
+            <button type="button" class="boton-control" id="boton-tema" title="Cambiar entre Azul/Negro y Azul/Blanco">
+                Tema: Azul/Negro
+            </button>
+            <span id="info-usuario-activo" style="font-size:12px; margin-right:6px;"></span>
+            <button type="button" class="boton-control" id="boton-cerrar-sesion">Cerrar sesión</button>
+            <a href="admin.html" class="boton-control" id="boton-admin-usuarios" style="display:none; text-decoration:none;">Usuarios</a> -->
+        </div>
+    </header>
+
+
+
+    <!-- ÁREA DE TRABAJO -->
+    <main class="area-trabajo" id="area-trabajo"></main>
+
+    <!-- VENTANA DE EDICIÓN DEL AGENTE -->
+    <div class="fondo-modal" id="modal-editar">
+        <div class="caja-modal">
+            <h3>Editar texto (solo para tu usuario)</h3>
+            <textarea id="area-texto-editar"></textarea>
+            <div class="pie-modal">
+                <button type="button" class="boton-control" id="boton-cancelar-edicion">Cancelar</button>
+                <button type="button" class="boton-herramienta" id="boton-guardar-edicion">Guardar mi versión</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/JS/cargador_datos.js"></script>
+    <script src="assets/JS/app.js"></script>
+
+
+    <!-- Abrir, cerrar y sincronizar con  sesión: -->
+     <script>
+        (function configurarMenuCuenta() {
+            const contenedor = document.getElementById("menu-cuenta");
+            const boton = document.getElementById("boton-menu-cuenta");
+            const lista = document.getElementById("lista-menu-cuenta");
+            if (!contenedor || !boton || !lista) return;
+
+            function cerrarMenu() {
+                lista.hidden = true;
+                boton.setAttribute("aria-expanded", "false");
+            }
+            // Acción botón menú:
+            boton.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const abrir = lista.hidden;
+                lista.hidden = !abrir;
+                boton.setAttribute("aria-expanded", String(abrir));
+            });
+
+            // Cerrar el menú tras pulsar Subtítulos o Tema (sin interferir con el listener de app.js):
+            document.getElementById("boton-subtitulos")?.addEventListener("click", () => {
+                setTimeout(cerrarMenu, 0);
+            });
+            document.getElementById("boton-tema")?.addEventListener("click", () => {
+                setTimeout(cerrarMenu, 0);
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!contenedor.contains(e.target)) cerrarMenu();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") cerrarMenu();
+            });
+        })();
+     </script>
+    
+    <!-- Verificar si hay sesion habierta antes de entrar: -->
+    <script>
+        (async function protegerIndex() {
+            try {
+                const resp = await fetch("API/verificar_sesion.php", {
+                    credentials: "same-origin"
+                });
+                if (!resp.ok) {
+                    window.location.href = "acceso.html";
+                    return;
+                }
+
+                const datos = await resp.json();
+                if (!datos.ok) {
+                    window.location.href = "acceso.html";
+                    return;
+                }
+                localStorage.setItem("answers_usuario", JSON.stringify(datos.usuario));
+                document.body.style.display = "";
+
+                setInterval(async () => {
+            try {
+                const r = await fetch("API/verificar_sesion.php", { credentials: "same-origin" });
+                if (!r.ok) {
+                    localStorage.removeItem("answers_usuario");
+                    window.location.href = "acceso.html";
+                    return;
+                }
+                const d = await r.json();
+                if (!d.ok) {
+                    localStorage.removeItem("answers_usuario");
+                    window.location.href = "acceso.html";
+                }
+            }catch (e) {
+                // Si hay un corte puntual de red, no sacamos al usuario de golpe:
+            }
+        }, 3000);
+
+                // Guardar información de cada usuario:
+                const infoUsuario = document.getElementById("info-usuario-activo");
+                if (infoUsuario && datos.usuario) {
+                    infoUsuario.textContent = datos.usuario.nombre;
+                }
+
+                // Botón usuarios para administradores:
+                const btnAdmin = document.getElementById("boton-admin-usuarios");
+                if (btnAdmin && datos.usuario && datos.usuario.rol === "admin") {
+                    btnAdmin.style.display = "block";
+                }
+                
+                // Conectar botón cerrar sesión con su evento:
+                const btnSalir = document.getElementById("boton-cerrar-sesion");
+                if (btnSalir) {
+                    btnSalir.addEventListener("click", async () => {
+                        await fetch("API/cerrar_sesion.php", { method: "POST", credentials: "same-origin" });
+                        localStorage.removeItem("answers_usuario");
+                        window.location.href = "acceso.html";
+                    });
+                }
+            }catch (err) {
+                window.location.href = "acceso.html";
+            }
+
+        })();
+    </script>
+</body>
+</html>

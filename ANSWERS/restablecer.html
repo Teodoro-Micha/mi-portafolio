@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Answers — Restablecer contraseña</title>
+    <link rel="stylesheet" href="assets/CSS/style.css">
+</head>
+<body style="padding:32px; max-width:420px; margin:0 auto;">
+    <h2>Restablecer contraseña</h2>
+    <p style="font-size:14px; opacity:0.85;">Introduce tu nueva contraseña (mínimo 6 caracteres).</p>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+        <input type="password" id="nueva-clave" placeholder="Nueva contraseña" autocomplete="new-password">
+        <input type="password" id="repetir-clave" placeholder="Repetir contraseña" autocomplete="new-password">
+        <button type="button" id="btn-guardar-clave" class="boton-control">Guardar nueva contraseña</button>
+    </div>
+
+    <p id="estado-clave" style="margin-top:12px; font-size:14px;"></p>
+    <p style="margin-top:16px;"><a href="acceso.html" style="color:#60a5fa;">Volver a iniciar sesión</a></p>
+
+    <script>
+        const token = new URLSearchParams(window.location.search).get("token") || "";
+        const estado = document.getElementById("estado-clave");
+        const btn = document.getElementById("btn-guardar-clave");
+
+        if (!token) {
+            estado.textContent = "Falta el token de recuperación en el enlace, contacta con DJÁRDEL +212 622 917 139";
+            btn.disabled = true;
+        }
+
+        // Acción botón guardar clave:
+        btn.addEventListener("click", async () => {
+            const password = document.getElementById("nueva-clave").value;
+            const repetir = document.getElementById("repetir-clave").value;
+
+            if (password.length < 6) {
+                estado.textContent = "La contraseña debe tener al menos 6 caracteres.";
+                return;
+            }
+            if (password !== repetir) {
+                estado.textContent = "Las contraseñas no coinciden.";
+                return;
+            }
+
+            btn.disabled = true;
+            estado.textContent = "DJÁRDEL Guardando...";
+
+            
+            try {
+                const resp = await fetch("API/restablecer_password.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ token, password })
+                });
+                const datos = await resp.json();
+                estado.textContent = datos.mensaje || "Proceso terminado.";
+
+                if (datos.ok) {
+                    setTimeout(() => {
+                        window.location.href = "acceso.html";
+                    }, 1500);
+                }else {
+                    btn.disabled = false;
+                }
+            }catch (e) {
+                estado.textContent = "Error de conexión con el servidor, contacta con DJÁRDEL +212 622 917 139";
+                btn.disabled = false;
+            }
+        });
+    </script>
+    
+</body>
+</html>

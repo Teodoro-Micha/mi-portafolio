@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Answers — Gestión de Usuarios</title>
+    <link rel="stylesheet" href="assets/CSS/style.css">
+    <style>
+        body {
+            padding: 24px; 
+            max-width: 900px; 
+            margin: 0 auto;
+        }
+
+        .cabecera-admin {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%; 
+            border-collapse: collapse; 
+            background: rgba(255,255,255,0.04); 
+            border-radius: 8px; 
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 14px; 
+            text-align: left; 
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .estado-pendiente { 
+            color: #fbbf24; 
+            font-weight: bold;
+        }
+
+        .estado-aprobado { 
+            color: #34d399; 
+            font-weight: bold; 
+        }
+
+        .estado-rechazado { 
+            color: #f87171; 
+            font-weight: bold; 
+        }
+        .acciones { 
+            display: flex; 
+            gap: 8px; 
+        }
+    </style>
+</head>
+<body style="display:none;">
+    <div class="cabecera-admin">
+        <h2>Gestión de Usuarios (Administrador)</h2>
+        <a href="index.html" class="boton-control" style="text-decoration:none;">← Volver a Answers</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Usuario / Correo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-usuarios"></tbody>
+    </table>
+
+    <script>
+        async function cargarUsuarios() {
+            const resp = await fetch("API/listar_usuarios.php", { credentials: "same-origin" });
+            if (!resp.ok) {
+                window.location.href = "index.html";
+                return;
+            }
+            const datos = await resp.json(); 
+            if (!datos.ok) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            document.body.style.display = "";
+            const tbody = document.getElementById("tabla-usuarios");
+            tbody.innerHTML = datos.usuarios.map(u => `
+                <tr>
+                    <td>${u.nombre}</td>
+                    <td>${u.usuario}</td>
+                    <td>${u.rol}</td>
+                    <td class="estado-${u.estado}">${u.estado.toUpperCase()}</td>
+                    <td class="acciones">
+                        ${u.estado !== "aprobado" ? `<button class="boton-accion" onclick="cambiarEstado(${u.id}, 'aprobado')">Aprobar</button>` : ""}
+                        ${u.estado !== "rechazado" && u.rol !== "admin" ? `<button class="boton-accion" onclick="cambiarEstado(${u.id}, 'rechazado')">Rechazar</button>` : ""}
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        async function cambiarEstado(id, estado) {
+            const resp = await fetch("API/gestionar_usuario.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ id, estado })
+            });
+            const res = await resp.json();
+            if (res.ok) {
+                cargarUsuarios();
+            }else {
+                alert(res.mensaje || "No se pudo actualizar.");
+            }
+        }
+
+        cargarUsuarios();
+    </script>
+    
+</body>
+</html>

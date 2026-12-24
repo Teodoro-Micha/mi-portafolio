@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Answers — Acceso de Agentes</title>
+    <link rel="stylesheet" href="assets/CSS/style.css">
+    <style>
+        .contenedor-acceso {
+            max-width: 420px;
+            margin: 40px auto;
+            background: var(--fondo-superficie);
+            border: 1px solid var(--color-borde);
+            border-radius: 8px;
+            padding: 18px;
+            box-shadow: var(--sombra-suave);
+        }
+
+        .pestanas-acceso {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .campo-formulario {
+            margin-bottom: 10px;
+        }
+
+        .campo-formulario label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--texto-secundario);
+        }
+
+        .campo-formulario input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--color-borde);
+            background: var(--fondo-principal);
+            color: var(--texto-principal);
+            font-size: 13px;
+        }
+
+        .mensaje-acceso {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--color-subtitulo);
+            min-height: 16px;
+        }
+    </style>
+</head>
+<body>
+    <header class="barra-superior">
+        <div class="espacio-logo">
+            <img src="assets/IMG/ANSWERS.jpg" alt="Logo Answers" onerror="this.style.display='none'; document.getElementById('logo-respaldo').style.display='inline-flex';">
+
+            <span id="logo-respaldo" class="logo-respaldo">ANSWERS</span>
+        </div>
+        <div class="controles-barra">
+            <button type="button" class="boton-control" id="boton-tema">Tema: Azul/Negro</button>
+        </div>
+    </header>
+    <main class="area-trabajo">
+        <section class="contenedor-acceso">
+            <div class="pestanas-acceso">
+                <button type="button" class="boton-seccion activo" id="pestana-login">Iniciar sesión</button>
+                <button type="button" class="boton-seccion" id="pestana-registro">Registrarse</button>
+            </div>
+
+            <!-- Si ya tiene permiso: -->
+            <form id="formulario-login">
+                <div class="campo-formulario">
+                    <label for="login-usuario">Usuario o correo</label>
+                    <input type="text" id="login-usuario" required>
+                </div>
+                <div class="campo-formulario">
+                    <label for="login-contrasena">Contraseña</label>
+                    <input type="password" id="login-contrasena" required>
+                </div>
+                <button type="submit" class="boton-herramienta" style="width:100%; justify-content:center;">
+                    Entrar a Answers
+                </button>
+            </form>
+
+            <!-- Registrarse: -->
+            <form id="formulario-registro" style="display:none;">
+                <div class="campo-formulario">
+                    <label for="registro-nombre">Nombre completo</label>
+                    <input type="text" id="registro-nombre" required>
+                </div>
+                <div class="campo-formulario">
+                    <label for="registro-usuario">Nombre de usuario</label>
+                    <input type="text" id="registro-usuario" required>
+                </div>
+                <div class="campo-formulario">
+                    <label for="registro-correo">Correo electrónico</label>
+                    <input type="email" id="registro-correo" required>
+                </div>
+                <div class="campo-formulario">
+                    <label for="registro-contrasena">Contraseña (mín. 6 caracteres)</label>
+                    <input type="password" id="registro-contrasena" required>
+                </div>
+                <button type="submit" class="boton-herramienta" style="width:100%; justify-content:center;">
+                    Solicitar cuenta
+                </button>
+            </form>
+
+            <button type="button" id="btn-olvide-clave" class="boton-control" style="margin-top:12px; width:100%;">
+                ¿Has olvidado tu contraseña?
+            </button>
+
+            <div id="caja-recuperar" style="display:none; margin-top:12px; padding:12px; border:1px solid rgba(255,255,255,0.15); border-radius:8px;">
+                <p style="margin:0 0 8px; font-size:13px;">Escribe tu usuario o correo para generar un enlace de recuperación:</p>
+                <input type="text" id="input-recuperar-usuario" placeholder="Usuario o correo" style="width:100%; margin-bottom:8px; box-sizing:border-box;">
+                <button type="button" id="btn-enviar-recuperacion" class="boton-control" style="width:100%;">Generar enlace</button>
+                <p id="mensaje-recuperar" style="font-size:13px; margin:10px 0 0;"></p>
+            </div>
+
+            <script>
+                (function () {
+                    const btnAbrir = document.getElementById("btn-olvide-clave");
+                    const caja = document.getElementById("caja-recuperar");
+                    const btnEnviar = document.getElementById("btn-enviar-recuperacion");
+                    const inputUser = document.getElementById("input-recuperar-usuario");
+                    const msg = document.getElementById("mensaje-recuperar");
+
+                    if (!btnAbrir || !caja || !btnEnviar) return;
+
+                    btnAbrir.addEventListener("click", () => {
+                        caja.style.display = (caja.style.display === "none") ? "block" : "none";
+                        msg.textContent = "";
+                    });
+
+                    btnEnviar.addEventListener("click", async () => {
+                        const usuario = inputUser.value.trim();
+                        if (!usuario) {
+                            msg.textContent = "Escribe tu usuario o correo.";
+                            return;
+                        }
+
+                        btnEnviar.disabled = true;
+                        msg.textContent = "DJÁRDEL GROUP generando enlace...";
+
+                        try {
+                            const resp = await fetch("API/solicitar_recuperacion.php", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                credentials: "same-origin",
+                                body: JSON.stringify({ usuario })
+                            });
+                            const datos = await resp.json();
+
+                            msg.textContent = datos.mensaje || "Listo.";
+                            if (datos.enlace_prueba) {
+                                const salto = document.createElement("br");
+                                const enlace = document.createElement("a");
+                                enlace.href = datos.enlace_prueba;
+                                enlace.textContent = "Abrir enlace de recuperación";
+                                enlace.style.color = "#60a5fa";
+                                msg.appendChild(salto);
+                                msg.appendChild(enlace);
+                            }
+                        }catch (e) {
+                            msg.textContent = "No se pudo conectar con el servidor, contacta a DJÁRDEL +212 622 917 139";
+                        } finally {
+                            btnEnviar.disabled = false;
+                        }
+                    });
+                })();
+            </script>
+
+            <p class="mensaje-acceso" id="mensaje-acceso"></p>
+        </section>
+    </main>
+
+    <script src="assets/JS/ACCESO.js"></script>
+</body>
+</html>
